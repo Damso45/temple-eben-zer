@@ -47,6 +47,15 @@
 body::before { content:""; position:fixed; inset:0; z-index:-1;
   background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)),
               url("fond.jpg") center / cover; }
+#liste li.carte { background:linear-gradient(160deg,#fff,#fff6dc);
+  border:2px solid #f2b632; border-radius:24px; padding:28px 20px;
+  box-shadow:0 14px 30px rgba(22,42,99,.18);
+  animation:apparition .4s ease; }
+.carte::before { content:"📢"; display:block; font-size:2.4rem; }
+.carte p { font:bold 1.25rem Georgia,serif; color:#162a63; }
+.carte button { min-width:52px; height:52px; border-radius:30px;
+  font-size:1.2rem; border:3px solid #f2b632; }
+@keyframes apparition { from { opacity:0; transform:translateY(12px); } }
 </style> 
 </head>
 <body><h1>
@@ -79,16 +88,35 @@ body::before { content:""; position:fixed; inset:0; z-index:-1;
 <p>Téléphone : <a href="tel:+22892208712">+228 92 20 87 12</a></p>
 
 <script>
+  const liste = document.getElementById('liste');
+  let annonces = [], i = 0;
+
+  function montrer() {
+    liste.innerHTML = '';
+    const li = document.createElement('li');
+    li.className = 'carte';
+    li.style.textAlign = 'center';
+    const texte = document.createElement('p');
+    const b = document.createElement('button');
+    if (i < annonces.length) {
+      texte.textContent = annonces[i];
+      b.textContent = '✕';
+      b.onclick = () => { i++; montrer(); };
+    } else {
+      texte.textContent = 'Vous avez vu toutes les annonces.';
+      b.textContent = 'Revoir';
+      b.onclick = () => { i = 0; montrer(); };
+    }
+    li.append(texte, b);
+    liste.appendChild(li);
+  }
+
   fetch('annonces.txt?t=' + Date.now())
     .then(r => r.ok ? r.text() : '')
     .then(t => {
-      const lignes = t.split('\n').map(l => l.trim()).filter(l => l);
-      if (!lignes.length) lignes.push('Aucune annonce pour le moment.');
-      lignes.forEach(l => {
-        const li = document.createElement('li');
-        li.textContent = l;
-        document.getElementById('liste').appendChild(li);
-      });
+      annonces = t.split('\n').map(l => l.trim()).filter(l => l);
+      if (annonces.length) montrer();
+      else liste.innerHTML = '<li>Aucune annonce pour le moment.</li>';
     });
 </script>
 </body>
