@@ -79,41 +79,17 @@ body::before { content:""; position:fixed; inset:0; z-index:-1;
 <p>Téléphone : <a href="tel:+22892208712">+228 92 20 87 12</a></p>
 
 <script>
-  const admin = location.hash === '#admin';
-  const texte = document.getElementById('texte');
-  const liste = document.getElementById('liste');
-  let annonces = JSON.parse(localStorage.getItem('annonces') || '[]');
-  if (admin) document.getElementById('admin').style.display = 'block';
-
-  function afficher() {
-    liste.innerHTML = '';
-    if (annonces.length === 0) liste.innerHTML = '<li>Aucune annonce pour le moment.</li>';
-    annonces.forEach((a, i) => {
-      const li = document.createElement('li');
-      li.textContent = a + ' ';
-      if (admin) {
-        const b = document.createElement('button');
-        b.textContent = 'Supprimer';
-        b.onclick = () => { annonces.splice(i, 1); sauver(); };
-        li.appendChild(b);
-      }
-      liste.appendChild(li);
+  fetch('annonces.txt?t=' + Date.now())
+    .then(r => r.ok ? r.text() : '')
+    .then(t => {
+      const lignes = t.split('\n').map(l => l.trim()).filter(l => l);
+      if (!lignes.length) lignes.push('Aucune annonce pour le moment.');
+      lignes.forEach(l => {
+        const li = document.createElement('li');
+        li.textContent = l;
+        document.getElementById('liste').appendChild(li);
+      });
     });
-  }
-
-  function sauver() {
-    localStorage.setItem('annonces', JSON.stringify(annonces));
-    afficher();
-  }
-
-  document.getElementById('publier').onclick = () => {
-    if (texte.value.trim() === '') return;
-    annonces.unshift(texte.value.trim());
-    texte.value = '';
-    sauver();
-  };
-
-  afficher();
 </script>
 </body>
 </html>
