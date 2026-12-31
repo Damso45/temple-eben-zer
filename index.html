@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Temple Ebenezer</title>
+<style>
+  html { scroll-behavior: smooth; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; line-height: 1.6;
+         background: linear-gradient(#e8edfb, #fff8e8) fixed; color: #14213d;
+         max-width: 720px; margin: 0 auto; padding: 20px; }
+  h1 { font: bold 2.6rem Georgia, serif; color: white; text-align: center;
+       background: linear-gradient(135deg, #0b1a4a, #2747a6);
+       padding: 56px 20px; border-radius: 20px; border-bottom: 8px solid #f2b632;
+       box-shadow: 0 12px 30px rgba(22,42,99,.3); }
+  h1 + p { text-align: center; font-size: 1.25rem; font-weight: bold; }
+  h1 + p + p { text-align: center; }
+  h2 { font-family: Georgia, serif; color: #162a63; margin-top: 36px;
+       border-left: 6px solid #f2b632; padding-left: 12px; }
+  ul { list-style: none; padding: 0; }
+  li { background: white; padding: 14px 18px; margin-bottom: 10px;
+       border-radius: 12px; box-shadow: 0 3px 10px rgba(22,42,99,.1); }
+  #liste li { background: #fff3d1; border-left: 5px solid #f2b632; }
+  a { color: #2747a6; font-weight: bold; }
+  a[href="#annonces"] { display: block; width: fit-content; margin: auto;
+       background: #f2b632; color: #14213d; padding: 12px 26px;
+       border-radius: 30px; text-decoration: none; }
+  textarea { padding: 12px; border: 2px solid #2747a6; border-radius: 12px;
+             font: inherit; }
+  button { background: #162a63; color: white; border: 0; padding: 8px 18px;
+           border-radius: 20px; cursor: pointer; }
+           h1 img { width:280px !important; height:280px; object-fit:cover;
+         background:white; padding:34px; border:6px solid #f2b632;
+         border-radius:50% !important;
+         box-shadow:0 0 30px rgba(242,182,50,.8); }
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  h1 { font-size: 2rem; padding: 28px 12px; border-radius: 18px; }
+  h1 img { width: 180px !important; height: 180px; padding: 22px;
+           border-width: 4px; }
+  h1 small { font-size: 1rem !important; margin-bottom: 8px; }
+  h2 { font-size: 1.3rem; margin-top: 28px; }
+  li { padding: 12px 14px; }
+  a[href="#annonces"] { width: 100%; text-align: center; }
+}
+body::before { content:""; position:fixed; inset:0; z-index:-1;
+  background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)),
+              url("fond.jpg") center / cover; }
+</style> 
+</head>
+<body><h1>
+  <img src="logo.jpeg" alt="Logo" style="display:block; width:170px; margin:0 auto 20px; border-radius:16px;">
+  <small style="display:block; font-size:1.3rem">Église des Assemblées de Dieu du Togo</small>
+  Temple EBEN-EZER
+</h1>
+<p>PASTEUR : ESSEH Hervé Kokouvi</p>
+<p><a href="#annonces">📢 Voir les annonces</a></p>
+
+<h2 id="annonces">Annonces</h2>
+<div id="admin" style="display:none">
+  <textarea id="texte" rows="3" style="width:100%" placeholder="Écrivez une annonce"></textarea>
+  <button id="publier">Publier</button>
+</div>
+<ul id="liste"></ul>
+
+<h2>Programme de la semaine</h2>
+<ul>
+  <li>Dimanche : Culte, De 7h00 à 10h15</li>
+  <li>Lundi : Rencontre des jeunes, 19h00</li>
+  <li>Mardi : Entraînement de la chorale Lumière</li>
+  <li>Mercredi : Etude biblique, dès 18h30</li>
+  <li>Jeudi : Prière, dès 18h30</li>
+  <li>Samedi : Entraînement du Groupe Musical et des chorales</li>
+</ul>
+
+<h2>Nous contacter</h2>
+<p>Lieu : Temple Ebenezer, Blitta-Gare</p>
+<p>Téléphone : <a href="tel:+22892208712">+228 92 20 87 12</a></p>
+
+<script>
+  const admin = location.hash === '#admin';
+  const texte = document.getElementById('texte');
+  const liste = document.getElementById('liste');
+  let annonces = JSON.parse(localStorage.getItem('annonces') || '[]');
+  if (admin) document.getElementById('admin').style.display = 'block';
+
+  function afficher() {
+    liste.innerHTML = '';
+    if (annonces.length === 0) liste.innerHTML = '<li>Aucune annonce pour le moment.</li>';
+    annonces.forEach((a, i) => {
+      const li = document.createElement('li');
+      li.textContent = a + ' ';
+      if (admin) {
+        const b = document.createElement('button');
+        b.textContent = 'Supprimer';
+        b.onclick = () => { annonces.splice(i, 1); sauver(); };
+        li.appendChild(b);
+      }
+      liste.appendChild(li);
+    });
+  }
+
+  function sauver() {
+    localStorage.setItem('annonces', JSON.stringify(annonces));
+    afficher();
+  }
+
+  document.getElementById('publier').onclick = () => {
+    if (texte.value.trim() === '') return;
+    annonces.unshift(texte.value.trim());
+    texte.value = '';
+    sauver();
+  };
+
+  afficher();
+</script>
+</body>
+</html>
